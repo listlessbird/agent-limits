@@ -93,7 +93,6 @@ continue to work. Without either file, AI Limits keeps using `CODEX_HOME` or
 `~/.codex` as before.
 
 The popup shows a redacted account email, such as `us**..*@gmail.com`, when the
-Codex ID token contains one. The unredacted address never leaves the helper.
 
 ## Checks
 
