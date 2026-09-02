@@ -10,10 +10,14 @@
     "dev:install": "pnpm typecheck && vite build --mode dev-install",
     "install:local": "pnpm typecheck && vite build --mode local-install",
     "test": "node --experimental-strip-types --test src/status/parsing.test.ts && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=runtime python3 -m unittest discover -s tests",
-    "typecheck": "tsgo --noEmit",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check .",
-    "lint": "oxlint .",
+    "typecheck": "pnpm typecheck:ts && pnpm typecheck:python",
+    "typecheck:ts": "tsgo --noEmit",
+    "typecheck:python": "uv run basedpyright",
+    "format": "oxfmt src tools packaging package.json tsconfig.json vite.config.ts README.md docs pnpm-workspace.yaml && uv run ruff format runtime tests",
+    "format:check": "oxfmt --check src tools packaging package.json tsconfig.json vite.config.ts README.md docs pnpm-workspace.yaml && uv run ruff format --check runtime tests",
+    "lint": "pnpm lint:ts && pnpm lint:python",
+    "lint:ts": "oxlint .",
+    "lint:python": "uv run ruff check runtime tests",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck"
   },
   "dependencies": {

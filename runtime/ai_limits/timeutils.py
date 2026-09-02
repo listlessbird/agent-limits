@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime
 
-
 UTC = datetime.timezone.utc
 
 
@@ -48,11 +47,11 @@ def datetime_to_iso(value: datetime.datetime | None) -> str | None:
 
 
 def to_epoch_seconds(value: object) -> int | None:
-    if value is None or value == "":
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)) or value == "":
         return None
     try:
         return int(float(value))
-    except (TypeError, ValueError):
+    except ValueError:
         return None
 
 

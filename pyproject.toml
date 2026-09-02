@@ -1,0 +1,25 @@
+[project]
+name = "ai-limits-runtime"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "basedpyright==1.39.10",
+  "ruff==0.16.4",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["B", "BLE", "E4", "E7", "E9", "F", "I", "RUF", "TRY", "UP"]
+ignore = ["TRY003"]
+
+[tool.pyright]
+include = ["runtime/ai_limits", "tests"]
+extraPaths = ["runtime"]
+pythonVersion = "3.10"
+typeCheckingMode = "basic"
