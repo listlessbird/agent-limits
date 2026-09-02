@@ -83,8 +83,14 @@ class AiLimitsApplet extends Applet.Applet {
   }
 
   private renderPanel(providers: readonly ProviderStatus[]): void {
+    const availableProviders = providers.filter((provider) => provider.ok);
+    if (availableProviders.length === 0) {
+      this.setPanelMessage("AI --");
+      return;
+    }
+
     this.box.destroy_all_children();
-    for (const [index, provider] of providers.entries()) {
+    for (const [index, provider] of availableProviders.entries()) {
       if (index > 0) {
         this.box.add_child(new St.Label({ text: " ", style_class: "ai-limits-gap" }));
       }
