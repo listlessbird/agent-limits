@@ -5,6 +5,9 @@
 
 # Local caches
 .cache/
-
-# Waybar backups
-waybar/*.bak.*
+__pycache__/
+*.pyc
+node_modules/
+dist/
+files/ai-limits@local/
+.agents/

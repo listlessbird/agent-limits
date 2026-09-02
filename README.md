@@ -1,37 +1,69 @@
-# AI Limits Waybar Module
+# AI Limits Cinnamon Applet
 
-![Waybar module preview](assets/shot.png)
+AI Limits shows Codex and Claude usage limits in the Cinnamon panel. The applet
+ships its status helper inside the finished package, so it has no separate
+runtime install step.
 
-Single Waybar widget that shows Codex (5‑hour + weekly) and Claude (5‑hour + weekly) limits.
+![AI Limits panel applet](assets/ai-limits-panel.png)
 
-## Install
+## Build
+
+Install dependencies and produce the Cinnamon package:
+
 ```bash
-python install.py
+pnpm install
+pnpm build
 ```
 
-Preview without writing anything:
+The generated package is written to `files/ai-limits@local/`.
+
+## Install locally
+
+Install the applet for the current user:
+
 ```bash
-python install.py --dry-run
+pnpm install:local
 ```
 
-Uninstall:
+This copies the finished package to
+`~/.local/share/cinnamon/applets/ai-limits@local/` and asks Cinnamon to reload
+it. Add "AI Limits" to a panel through Cinnamon's Applets settings.
+
+## Development install
+
+Install an isolated development copy:
+
 ```bash
-python install.py --uninstall
+pnpm dev:install
 ```
 
-The installer will:
-- Copy `limitsbar.py` to `~/.config/waybar/scripts/limitsbar.py`
-- Copy SVG icons to `~/.config/waybar/icons/`
-- Inject `custom/codex-limits` and `custom/claude-limits` module definitions into your Waybar config
-- Append styles to `style.css` if missing
+This uses the `devtest-ai-limits@local` UUID, so it does not overwrite the
+normal installation. The development metadata changes only in the installed
+copy.
 
-Then reload Waybar:
+To rebuild on source changes without installing:
+
 ```bash
-killall -SIGUSR2 waybar
+pnpm dev
 ```
 
-## Notes
-- Codex requires `~/.codex/auth.json` from `codex login`.
-- Claude requires `~/.claude/.credentials.json` with `user:profile` scope from `claude login`.
-- Claude usage is fetched via `https://api.anthropic.com/api/oauth/usage` using the CLI OAuth token.
-- Codex usage defaults to `https://chatgpt.com/backend-api/wham/usage`
+Normal `pnpm build` and `pnpm dev` write only to `files/`. Only the explicit
+install commands write to the user's Cinnamon applet directory.
+
+## Provider login
+
+- Codex reads `~/.codex/auth.json`, created by `codex login`.
+- Claude reads `~/.claude/.credentials.json`, created by `claude login`.
+
+One provider can fail without hiding the other. The applet shows the provider
+error in its menu.
+
+## Checks
+
+```bash
+pnpm test
+pnpm check
+```
+
+The test command runs the TypeScript protocol tests and the Python provider
+tests.

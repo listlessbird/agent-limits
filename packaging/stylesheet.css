@@ -1,0 +1,19 @@
+.ai-limits-panel {
+  spacing: 6px;
+}
+
+.ai-limits-provider {
+  spacing: 4px;
+}
+
+.ai-limits-provider-icon {
+  icon-size: 16px;
+}
+
+.ai-limits-provider-label {
+  font-weight: 700;
+}
+
+.ai-limits-gap {
+  min-width: 4px;
+}

@@ -1,0 +1,8 @@
+{
+  "uuid": "ai-limits@local",
+  "name": "AI Limits",
+  "description": "Shows Codex and Claude usage limits in the Cinnamon panel.",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "max-instances": "1"
+}
