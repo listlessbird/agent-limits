@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "better-result": "^3.0.1",
-    "zod": "^4.1.5"
+    "zod": "4.5.4"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.78.0",

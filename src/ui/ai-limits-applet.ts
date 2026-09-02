@@ -1,4 +1,5 @@
 import type { ProviderStatus, StatusPayload } from "../status/models.ts";
+import { openConfigFile } from "../status/command.ts";
 import { loadStatus } from "../status/load.ts";
 import { formatReset, formatTimestamp, panelSummary, percent } from "./format.ts";
 
@@ -107,7 +108,10 @@ class AiLimitsApplet extends Applet.Applet {
         );
       }
       providerBox.add_child(
-        new St.Label({ text: panelSummary(provider), style_class: "ai-limits-provider-label" }),
+        new St.Label({
+          text: panelSummary(provider),
+          style_class: "ai-limits-provider-label",
+        }),
       );
       this.box.add_child(providerBox);
     }
@@ -117,7 +121,7 @@ class AiLimitsApplet extends Applet.Applet {
     this.menu.removeAll();
     for (const [index, provider] of payload.providers.entries()) {
       if (index > 0) this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-      this.menu.addMenuItem(this.item(provider.name));
+      this.menu.addMenuItem(this.item(providerHeading(provider)));
       if (!provider.ok) this.menu.addMenuItem(this.item(`Error: ${provider.error}`));
       for (const window of provider.windows) {
         this.menu.addMenuItem(
@@ -129,10 +133,27 @@ class AiLimitsApplet extends Applet.Applet {
     }
     this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
     this.menu.addMenuItem(this.item(`Updated: ${formatTimestamp(payload.updated_at)}`));
+    this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+    this.menu.addMenuItem(
+      this.actionItem("Open account config", () => {
+        void this.openConfig();
+      }),
+    );
   }
 
   private item(label: string): CinnamonPopup.PopupMenuItem {
     return new PopupMenu.PopupMenuItem(label, { reactive: false });
+  }
+
+  private actionItem(label: string, action: () => void): CinnamonPopup.PopupMenuItem {
+    const item = new PopupMenu.PopupMenuItem(label);
+    item.connect("activate", action);
+    return item;
+  }
+
+  private async openConfig(): Promise<void> {
+    const result = await openConfigFile(this.command);
+    if (result.isErr()) this.set_applet_tooltip(result.error.message);
   }
 
   private setPanelMessage(message: string): void {
@@ -150,6 +171,10 @@ class AiLimitsApplet extends Applet.Applet {
     this.set_applet_tooltip(message);
     this.setMenuMessage(message);
   }
+}
+
+function providerHeading(provider: ProviderStatus): string {
+  return provider.email === null ? provider.name : `${provider.name} · ${provider.email}`;
 }
 
 export function main(

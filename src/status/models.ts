@@ -8,9 +8,13 @@ export const limitWindowSchema = z.object({
   reset_at_iso: z.string().nullable(),
 });
 
+const redactedEmailSchema = z.string().regex(/^[^@\s]{1,2}\*\*\.\.\*@[^@\s]+$/);
+
 const providerFields = {
   provider: z.enum(["codex", "claude"]),
+  instance_id: z.string().min(1),
   name: z.string(),
+  email: redactedEmailSchema.nullable(),
   windows: z.array(limitWindowSchema),
 };
 

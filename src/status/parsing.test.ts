@@ -8,7 +8,9 @@ const validPayload = {
   providers: [
     {
       provider: "codex",
+      instance_id: "codex",
       name: "Codex",
+      email: "us**..*@gmail.com",
       ok: true,
       error: null,
       windows: [
@@ -47,6 +49,32 @@ test("rejects values outside the status protocol", () => {
   }
 });
 
+test("requires a provider instance id", () => {
+  const provider = validPayload.providers[0];
+  assert.ok(provider);
+  const providerWithoutInstance = Object.fromEntries(
+    Object.entries(provider).filter(([key]) => key !== "instance_id"),
+  );
+  const result = parseStatusPayload(
+    JSON.stringify({ ...validPayload, providers: [providerWithoutInstance] }),
+  );
+
+  assert.equal(result.status, "error");
+});
+
+test("rejects an unredacted provider email", () => {
+  const provider = validPayload.providers[0];
+  assert.ok(provider);
+  const result = parseStatusPayload(
+    JSON.stringify({
+      ...validPayload,
+      providers: [{ ...provider, email: "user.name@gmail.com" }],
+    }),
+  );
+
+  assert.equal(result.status, "error");
+});
+
 test("accepts a provider failure alongside usable status data", () => {
   const result = parseStatusPayload(
     JSON.stringify({
@@ -55,7 +83,9 @@ test("accepts a provider failure alongside usable status data", () => {
         ...validPayload.providers,
         {
           provider: "claude",
+          instance_id: "claude",
           name: "Claude",
+          email: null,
           ok: false,
           error: "Claude credentials not found",
           windows: [],

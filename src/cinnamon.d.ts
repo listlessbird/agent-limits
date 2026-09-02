@@ -80,6 +80,7 @@ declare namespace CinnamonPopup {
 
   class PopupMenuItem {
     constructor(label: string, options?: MenuItemOptions);
+    connect(signal: "activate", callback: () => void): number;
   }
 
   class PopupSeparatorMenuItem {
@@ -100,6 +101,18 @@ declare namespace CinnamonGio {
   interface Icon {
     readonly __brand: "CinnamonIcon";
   }
+
+  interface File {
+    get_uri(): string;
+  }
+
+  const File: {
+    readonly new_for_path: (path: string) => File;
+  };
+
+  const AppInfo: {
+    readonly launch_default_for_uri: (uri: string, context: null) => boolean;
+  };
 
   interface Subprocess {
     get_successful(): boolean;

@@ -7,7 +7,13 @@ import urllib.request
 from pathlib import Path
 
 from ai_limits.models import LimitWindow, ProviderStatus, provider_error
-from ai_limits.timeutils import UTC, datetime_to_epoch, datetime_to_iso, now_utc, parse_iso8601
+from ai_limits.timeutils import (
+    UTC,
+    datetime_to_epoch,
+    datetime_to_iso,
+    now_utc,
+    parse_iso8601,
+)
 
 USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
 
@@ -26,19 +32,20 @@ def read_credentials() -> tuple[dict[str, object], Path]:
 
 
 def usage_percent(value: object) -> int | None:
-    if value is None or value == "":
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)) or value == "":
         return None
     try:
         parsed = float(value)
-    except (TypeError, ValueError):
+    except ValueError:
         return None
     if parsed <= 1.0:
-        return int(round(parsed * 100))
-    return int(round(parsed))
+        return round(parsed * 100)
+    return round(parsed)
 
 
 def _window(id: str, label: str, raw: dict[str, object]) -> LimitWindow:
-    reset_dt = parse_iso8601(raw.get("resets_at") if isinstance(raw.get("resets_at"), str) else None)
+    resets_at = raw.get("resets_at")
+    reset_dt = parse_iso8601(resets_at if isinstance(resets_at, str) else None)
     return LimitWindow(
         id=id,
         label=label,
@@ -60,7 +67,14 @@ def parse_usage(data: dict[str, object]) -> ProviderStatus:
     ok = any(window.used_percent is not None for window in windows)
     if not ok:
         return provider_error("claude", "Claude", "Claude usage unavailable")
-    return ProviderStatus(provider="claude", name="Claude", ok=True, windows=windows)
+    return ProviderStatus(
+        provider="claude",
+        instance_id="claude",
+        name="Claude",
+        email=None,
+        ok=True,
+        windows=windows,
+    )
 
 
 def fetch_usage(access_token: str) -> dict[str, object]:
@@ -91,12 +105,16 @@ def get_status() -> ProviderStatus:
         if isinstance(expires_at, (int, float)) and expires_at > 0:
             expires = datetime.datetime.fromtimestamp(expires_at / 1000, tz=UTC)
             if now_utc() >= expires:
-                return provider_error("claude", "Claude", "Claude token expired (run `claude login`)")
+                return provider_error(
+                    "claude", "Claude", "Claude token expired (run `claude login`)"
+                )
 
         return parse_usage(fetch_usage(access_token))
     except FileNotFoundError:
-        return provider_error("claude", "Claude", "Claude credentials not found (run `claude login`)")
+        return provider_error(
+            "claude", "Claude", "Claude credentials not found (run `claude login`)"
+        )
     except urllib.error.HTTPError as exc:
         return provider_error("claude", "Claude", f"Claude HTTP error: {exc.code}")
-    except Exception as exc:
+    except (OSError, OverflowError, TypeError, ValueError, urllib.error.URLError) as exc:
         return provider_error("claude", "Claude", f"Claude error: {exc}")

@@ -58,6 +58,43 @@ install commands write to the user's Cinnamon applet directory.
 One provider can fail without hiding the other. The applet shows the provider
 error in its menu.
 
+### Multiple Codex accounts
+
+Each Codex account needs its own `CODEX_HOME`:
+
+```bash
+mkdir -p ~/.codex_personal
+CODEX_HOME=~/.codex_personal codex login
+```
+
+Select **Open account config** at the bottom of the applet menu. AI Limits
+creates `~/.config/ai-limits/config.jsonc` with instructions and opens it in
+your default editor. You can also create it yourself:
+
+```bash
+mkdir -p ~/.config/ai-limits
+```
+
+```jsonc
+{
+  "codex": [
+    { "id": "work", "name": "Codex Work", "home": "~/.codex" },
+    {
+      "id": "personal",
+      "name": "Codex Personal",
+      "home": "~/.codex_personal",
+    },
+  ],
+}
+```
+
+JSONC comments and trailing commas are supported. Existing `config.json` files
+continue to work. Without either file, AI Limits keeps using `CODEX_HOME` or
+`~/.codex` as before.
+
+The popup shows a redacted account email, such as `us**..*@gmail.com`, when the
+Codex ID token contains one. The unredacted address never leaves the helper.
+
 ## Checks
 
 ```bash

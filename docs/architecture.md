@@ -23,6 +23,17 @@ boundary.
 The helper intentionally returns provider failures as data. A failed Claude
 request does not prevent Codex usage from rendering, and vice versa.
 
+## Provider instances
+
+The provider registry returns one or more status records for each provider
+kind. Codex account configuration lives in
+`~/.config/ai-limits/config.jsonc`; each configured home supplies one isolated
+`auth.json`. The status protocol identifies records by `instance_id`, while
+`provider` still selects the shared icon and limit parser.
+
+Codex email claims are redacted inside the Python provider before status data
+crosses the subprocess boundary. TypeScript receives only the redacted value.
+
 ## Install modes
 
 `pnpm build` and `pnpm dev` only write to `files/`. `pnpm install:local` copies
